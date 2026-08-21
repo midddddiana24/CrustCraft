@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CrustCraft Menu Setup Demo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0A0A0A 0%, #1a0f0a 50%, #0A0A0A 100%);
+      color: white;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    h1 {
+      font-size: 2.5em;
+      margin-bottom: 30px;
+      background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-align: center;
+    }
+    
+    .grid {
+      display: grid;
+      md-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+    
+    .card {
+      background: #1A1A1A;
+      border: 1px solid rgba(255,107,53,0.2);
+      border-radius: 16px;
+      padding: 20px;
+      transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+      border-color: #FF6B35;
+      box-shadow: 0 4px 20px rgba(255,107,53,0.2);
+    }
+    
+    .card h2 {
+      font-size: 1.5em;
+      margin-bottom: 15px;
+      color: #FF6B35;
+    }
+    
+    .items-list {
+      list-style: none;
+      margin: 15px 0;
+    }
+    
+    .items-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.95em;
+    }
+    
+    .items-list li:last-child {
+      border-bottom: none;
+    }
+    
+    .price {
+      color: #FF6B35;
+      font-weight: bold;
+    }
+    
+    button {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1em;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin: 10px 0;
+      width: 100%;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #FF6B35, #F7931E);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255,107,53,0.3);
+    }
+    
+    .btn-secondary {
+      background: rgba(255,107,53,0.1);
+      color: #FF6B35;
+      border: 1px solid #FF6B35;
+    }
+    
+    .btn-secondary:hover {
+      background: rgba(255,107,53,0.2);
+    }
+    
+    .status {
+      padding: 20px;
+      background: rgba(255,107,53,0.1);
+      border-left: 4px solid #FF6B35;
+      border-radius: 8px;
+      margin: 20px 0;
+      display: none;
+    }
+    
+    .status.show {
+      display: block;
+    }
+    
+    .status.success {
+      background: rgba(16,185,129,0.1);
+      border-left-color: #10b981;
+      color: #10b981;
+    }
+    
+    .status.error {
+      background: rgba(239,68,68,0.1);
+      border-left-color: #ef4444;
+      color: #ef4444;
+    }
+    
+    .category-section {
+      margin: 20px 0;
+    }
+    
+    .category-title {
+      font-size: 1.2em;
+      font-weight: bold;
+      color: #FF6B35;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+    
+    .item-card {
+      background: #111111;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 15px;
+      text-align: center;
+    }
+    
+    .item-emoji {
+      font-size: 3em;
+      margin: 10px 0;
+    }
+    
+    .item-name {
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    
+    .item-details {
+      font-size: 0.85em;
+      color: rgba(255,255,255,0.6);
+    }
+    
+    .info-box {
+      background: rgba(100,200,255,0.1);
+      border: 1px solid rgba(100,200,255,0.3);
+      border-radius: 8px;
+      padding: 15px;
+      margin: 20px 0;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🍔 CrustCraft Menu Setup Demo</h1>
+    
+    <div class="info-box">
+      <strong>📝 How This Works:</strong><br>
+      1. Click "Load Sample Items" to populate the menu<br>
+      2. Items are saved to browsers localStorage<br>
+      3. Admin panel displays all items<br>
+      4. Customer menu page syncs every 2 seconds<br>
+      5. Customers see same items with search/filter/sort
+    </div>
+    
+    <div class="grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+      <div class="card">
+        <h2>🎯 Quick Setup</h2>
+        <button class="btn-primary" onclick="loadSampleItems()">Load Sample Items (18)</button>
+        <button class="btn-secondary" onclick="viewAdminPanel()">View Admin Panel →</button>
+        <button class="btn-secondary" onclick="viewCustomerMenu()">View Customer Menu →</button>
+      </div>
+      
+      <div class="card">
+        <h2>📊 Current Menu Status</h2>
+        <div id="status" style="margin-top: 10px;">
+          <p>Items in localStorage: <strong id="item-count">0</strong></p>
+          <p>Last updated: <strong id="last-update">Never</strong></p>
+          <button class="btn-secondary" onclick="checkStatus()">Check Status</button>
+        </div>
+      </div>
+    </div>
+    
+    <div id="message" class="status"></div>
+    
+    <div id="items-container" style="display: none;">
+      <h2 style="margin-top: 40px; color: #FF6B35;">📋 Sample Menu Items</h2>
+      
+      <div id="burgers-section" class="category-section"></div>
+      <div id="sides-section" class="category-section"></div>
+      <div id="pizza-section" class="category-section"></div>
+      <div id="drinks-section" class="category-section"></div>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLE_ITEMS = [
+      // Burgers
+      { id: 1, name: 'Classic Burger', price: 199, category: 'Burgers', stock: 50, image: '🍔', imageUrl: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&h=300&fit=crop', status: 'active' },
+      { id: 2, name: 'Cheese Burger', price: 229, category: 'Burgers', stock: 45, image: '🍔', imageUrl: 'https://images.unsplash.com/photo-1550547990-5343923dd5f5?w=400&h=300&fit=crop', status: 'active' },
+      { id: 3, name: 'Spicy Wings', price: 249, category: 'Burgers', stock: 30, image: '🍗', imageUrl: 'https://images.unsplash.com/photo-1626082927389-6cd097cfd330?w=400&h=300&fit=crop', status: 'active' },
+      { id: 4, name: 'Double Burger', price: 349, category: 'Burgers', stock: 25, image: '🍔', imageUrl: 'https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=400&h=300&fit=crop', status: 'active' },
+      { id: 5, name: 'Bacon Burger', price: 299, category: 'Burgers', stock: 40, image: '🥓', imageUrl: 'https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=400&h=300&fit=crop', status: 'active' },
+      // Sides
+      { id: 6, name: 'Crispy Fries', price: 79, category: 'Sides', stock: 100, image: '🍟', imageUrl: 'https://images.unsplash.com/photo-1584084924103-e5e99ef3146e?w=400&h=300&fit=crop', status: 'active' },
+      { id: 7, name: 'Loaded Fries', price: 129, category: 'Sides', stock: 60, image: '🍟', imageUrl: 'https://images.unsplash.com/photo-1626084525317-e145207a915d?w=400&h=300&fit=crop', status: 'active' },
+      { id: 8, name: 'Onion Rings', price: 99, category: 'Sides', stock: 50, image: '🧅', imageUrl: 'https://images.unsplash.com/photo-1639024471694-143bc9770f01?w=400&h=300&fit=crop', status: 'active' },
+      { id: 9, name: 'Cheese Fries', price: 119, category: 'Sides', stock: 55, image: '🧀', imageUrl: 'https://images.unsplash.com/photo-1584084924103-e5e99ef3146e?w=400&h=300&fit=crop', status: 'active' },
+      // Pizza
+      { id: 10, name: 'Margherita Pizza', price: 299, category: 'Pizza', stock: 35, image: '🍕', imageUrl: 'https://images.unsplash.com/photo-1604068549290-dea0e4a305ca?w=400&h=300&fit=crop', status: 'active' },
+      { id: 11, name: 'Pepperoni Pizza', price: 349, category: 'Pizza', stock: 40, image: '🍕', imageUrl: 'https://images.unsplash.com/photo-1628840042765-356cda07f758?w=400&h=300&fit=crop', status: 'active' },
+      { id: 12, name: 'Veggie Pizza', price: 279, category: 'Pizza', stock: 30, image: '🫒', imageUrl: 'https://images.unsplash.com/photo-1511689915289-e1ca05a2b98d?w=400&h=300&fit=crop', status: 'active' },
+      { id: 13, name: 'BBQ Chicken Pizza', price: 379, category: 'Pizza', stock: 25, image: '🍗', imageUrl: 'https://images.unsplash.com/photo-1599599810694-b5ac4dd57a4b?w=400&h=300&fit=crop', status: 'active' },
+      // Drinks
+      { id: 14, name: 'Iced Tea', price: 49, category: 'Drinks', stock: 150, image: '🧋', imageUrl: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&h=300&fit=crop', status: 'active' },
+      { id: 15, name: 'Coca Cola', price: 39, category: 'Drinks', stock: 200, image: '🥤', imageUrl: 'https://images.unsplash.com/photo-1554866585-f87f6dd2b020?w=400&h=300&fit=crop', status: 'active' },
+      { id: 16, name: 'Lemonade', price: 59, category: 'Drinks', stock: 120, image: '🍋', imageUrl: 'https://images.unsplash.com/photo-1508252cf50c7d4a90eb76f21c6f4f7e?w=400&h=300&fit=crop', status: 'active' },
+      { id: 17, name: 'Mango Shake', price: 89, category: 'Drinks', stock: 80, image: '🥤', imageUrl: 'https://images.unsplash.com/photo-1590301157890-4810ed352733?w=400&h=300&fit=crop', status: 'active' },
+      { id: 18, name: 'Iced Coffee', price: 69, category: 'Drinks', stock: 100, image: '☕', imageUrl: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&h=300&fit=crop', status: 'active' },
+    ];
+
+    function loadSampleItems() {
+      try {
+        localStorage.setItem('crustburger_menu', JSON.stringify(SAMPLE_ITEMS));
+        showMessage('✅ Sample items loaded! Displaying now...', 'success');
+        displayItems();
+        checkStatus();
+        setTimeout(() => {
+          showMessage('🔄 Go to Admin Panel or Customer Menu to see items synced!', 'success');
+        }, 2000);
+      } catch (err) {
+        showMessage('❌ Error: ' + err.message, 'error');
+      }
+    }
+
+    function displayItems() {
+      const container = document.getElementById('items-container');
+      container.style.display = 'block';
+
+      const categories = {
+        'Burgers': document.getElementById('burgers-section'),
+        'Sides': document.getElementById('sides-section'),
+        'Pizza': document.getElementById('pizza-section'),
+        'Drinks': document.getElementById('drinks-section')
+      };
+
+      Object.keys(categories).forEach(cat => {
+        const items = SAMPLE_ITEMS.filter(i => i.category === cat);
+        const catEmoji = cat === 'Burgers' ? '🍔' : cat === 'Sides' ? '🍟' : cat === 'Pizza' ? '🍕' : '🥤';
+        
+        const html = `
+          <div class="category-title">${catEmoji} ${cat} (${items.length})</div>
+          <div class="item-grid">
+            ${items.map(item => `
+              <div class="item-card">
+                <div style="position: relative; width: 100%; height: 180px; overflow: hidden; border-radius: 8px; margin-bottom: 10px; background: #000;">
+                  ${item.imageUrl ? `<img src="${item.imageUrl}" alt="${item.name}" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
+                  <div class="item-emoji" style="position: ${item.imageUrl ? 'absolute' : 'relative'}; top: 0; left: 0; right: 0; bottom: 0; ${item.imageUrl ? 'display: none;' : ''} display: flex; align-items: center; justify-content: center;">${item.image}</div>
+                </div>
+                <div class="item-name">${item.name}</div>
+                <div class="item-details">
+                  <div class="price">₱${item.price}</div>
+                  <div style="color: rgba(255,255,255,0.4); font-size: 0.8em;">Stock: ${item.stock}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        categories[cat].innerHTML = html;
+      });
+    }
+
+    function checkStatus() {
+      try {
+        const items = JSON.parse(localStorage.getItem('crustburger_menu') || '[]');
+        document.getElementById('item-count').textContent = items.length;
+        document.getElementById('last-update').textContent = new Date().toLocaleTimeString();
+        
+        if (items.length > 0) {
+          showMessage(`✅ ${items.length} items in menu (Categories: ${[...new Set(items.map(i => i.category))].join(', ')})`, 'success');
+        } else {
+          showMessage('⚠️ No items in menu yet. Click "Load Sample Items" to populate.', 'error');
+        }
+      } catch (err) {
+        showMessage('❌ Error checking status: ' + err.message, 'error');
+      }
+    }
+
+    function showMessage(msg, type = 'success') {
+      const msgEl = document.getElementById('message');
+      msgEl.textContent = msg;
+      msgEl.className = 'status show ' + type;
+    }
+
+    function viewAdminPanel() {
+      window.open('http://localhost:5175/admin', '_blank');
+    }
+
+    function viewCustomerMenu() {
+      window.open('http://localhost:5175/menu', '_blank');
+    }
+
+    // Check status on load
+    window.addEventListener('load', () => {
+      checkStatus();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+### Test User Service - Get All Users
+GET http://localhost:3001/users
+
+### Test User Service - Get User by ID
+GET http://localhost:3001/users/1
+
+### Test User Service - Create New User
+POST http://localhost:3001/users
+Content-Type: application/json
+
+{
+  "name": "Juan Dela Cruz",
+  "email": "juan@email.com",
+  "phone": "+639171234567",
+  "address": "Makati City"
+}
+
+### Test Order Service - Get Menu
+GET http://localhost:3002/menu
+
+### Test Order Service - Create Order (THIS WILL TRIGGER NOTIFICATIONS!)
+POST http://localhost:3002/orders
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "pizzaType": "Supreme Deluxe",
+  "size": "Large",
+  "crust": "Stuffed Crust",
+  "toppings": ["pepperoni", "mushrooms"],
+  "quantity": 2
+}
+
+### Test Notification Service - Get All Notifications
+GET http://localhost:3003/notifications
+```
+
+4. **Save**
+
+### **Step 3: Run Tests**
+1. You'll see **"Send Request"** links above each request
+2. Click any **"Send Request"** to test that API
+3. Results appear on the right side!
+
+**Try clicking "Send Request" on the "Create Order" one! 🎉**
+
+---
+
+## ✅ **OPTION 2: Use Your Browser (SIMPLE)**
+
+### **For GET requests, just open in browser:**
+
+**Test User Service:**
+```
+http://localhost:3001/users
+```
+
+**Test Order Service Menu:**
+```
+http://localhost:3002/menu
+```
+
+**Test Notifications History:**
+```
+http://localhost:3003/notifications

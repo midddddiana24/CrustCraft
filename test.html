@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CrustCraft API Tester</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; }
+        button { background: #FF6B35; color: white; padding: 15px 30px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; margin: 10px 5px; }
+        button:hover { background: #e6522b; }
+        .result { background: #f9f9f9; padding: 15px; margin-top: 20px; border-radius: 5px; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍕 CrustCraft API Tester</h1>
+        
+        <h3>User Service Tests:</h3>
+        <button onclick="getUsers()">Get All Users</button>
+        <button onclick="createUser()">Create User</button>
+        
+        <h3>Order Service Tests:</h3>
+        <button onclick="getMenu()">Get Menu</button>
+        <button onclick="createOrder()">Create Order (Triggers SMS & Email!)</button>
+        
+        <h3>Notification Service Tests:</h3>
+        <button onclick="getNotifications()">Get Notifications</button>
+        
+        <div class="result" id="result">Results will appear here...</div>
+    </div>
+
+    <script>
+        async function getUsers() {
+            const response = await fetch('http://localhost:3001/users');
+            const data = await response.json();
+            document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function createUser() {
+            const response = await fetch('http://localhost:3001/users', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: "Test User",
+                    email: "test@email.com",
+                    phone: "+639171234567",
+                    address: "Test Address"
+                })
+            });
+            const data = await response.json();
+            document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function getMenu() {
+            const response = await fetch('http://localhost:3002/menu');
+            const data = await response.json();
+            document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function createOrder() {
+            const response = await fetch('http://localhost:3002/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    userId: 1,
+                    pizzaType: "Supreme Deluxe",
+                    size: "Large",
+                    crust: "Stuffed Crust",
+                    toppings: ["pepperoni", "mushrooms"],
+                    quantity: 2
+                })
+            });
+            const data = await response.json();
+            document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+            alert('Check your terminals! You should see the services communicating!');
+        }
+
+        async function getNotifications() {
+            const response = await fetch('http://localhost:3003/notifications');
+            const data = await response.json();
+            document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+        }
+    </script>
+</body>
+</html>

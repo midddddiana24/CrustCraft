@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Test Orders</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #0A0A0A; color: #fff; }
+        .container { max-width: 600px; margin: 0 auto; background: #111; padding: 30px; border-radius: 10px; }
+        button { background: #FF6B35; color: white; padding: 15px 30px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; margin: 10px 5px; }
+        button:hover { background: #e6522b; }
+        .result { background: #1a1a1a; padding: 20px; margin-top: 20px; border-radius: 5px; white-space: pre-wrap; border: 1px solid #FF6B35; }
+        h1 { color: #FF6B35; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Add Test Orders to localStorage</h1>
+        <p>Click a button to add sample orders to your browser's localStorage</p>
+        
+        <button onclick="addTestOrders()">Add 3 Sample Orders</button>
+        <button onclick="viewOrders()">View Current Orders</button>
+        <button onclick="clearOrders()">Clear All Orders</button>
+        <button onclick="goToTrack()">Go to Track Page</button>
+        
+        <div class="result" id="result">Output will appear here...</div>
+    </div>
+
+    <script>
+        function addTestOrders() {
+            const orders = [
+                {
+                    id: 1001,
+                    orderId: 'ORD-001001',
+                    customerName: 'Maria Cruz',
+                    customerEmail: 'maria@email.com',
+                    email: 'maria@email.com',
+                    phone: '+63 917 123 4567',
+                    total: 899,
+                    status: 'pending',
+                    items: 3,
+                    fullItems: [
+                        { id: 1, name: 'Classic Burger', price: 199, quantity: 1, emoji: '🍔' },
+                        { id: 6, name: 'Crispy Fries', price: 79, quantity: 2, emoji: '🍟' },
+                        { id: 14, name: 'Iced Tea', price: 49, quantity: 1, emoji: '🧋' }
+                    ],
+                    orderType: 'delivery',
+                    address: '123 Ayala Avenue, Makati City',
+                    city: 'Makati',
+                    estimatedTime: '30-45 mins',
+                    createdAt: new Date().toISOString().split('T')[0],
+                    placedAt: 'Just now',
+                    shippedAt: 'In progress'
+                },
+                {
+                    id: 1002,
+                    orderId: 'ORD-001002',
+                    customerName: 'Juan Santos',
+                    customerEmail: 'juan@email.com',
+                    email: 'juan@email.com',
+                    phone: '+63 021 456 7890',
+                    total: 649,
+                    status: 'preparing',
+                    items: 2,
+                    fullItems: [
+                        { id: 11, name: 'Pepperoni Pizza', price: 349, quantity: 1, emoji: '🍕' },
+                        { id: 15, name: 'Coca Cola', price: 59, quantity: 2, emoji: '🥤' }
+                    ],
+                    orderType: 'delivery',
+                    address: '456 Quezon Street, Quezon City',
+                    city: 'Quezon City',
+                    estimatedTime: '30-45 mins',
+                    createdAt: new Date().toISOString().split('T')[0],
+                    placedAt: '2 mins ago',
+                    shippedAt: 'Being prepared'
+                },
+                {
+                    id: 1003,
+                    orderId: 'ORD-001003',
+                    customerName: 'Ana Garcia',
+                    customerEmail: 'ana@email.com',
+                    email: 'ana@email.com',
+                    phone: '+63 917 987 6543',
+                    total: 1299,
+                    status: 'completed',
+                    items: 4,
+                    fullItems: [
+                        { id: 2, name: 'Cheese Burger', price: 229, quantity: 2, emoji: '🍔' },
+                        { id: 7, name: 'Loaded Fries', price: 129, quantity: 1, emoji: '🍟' },
+                        { id: 17, name: 'Mango Shake', price: 99, quantity: 1, emoji: '🥭' }
+                    ],
+                    orderType: 'pickup',
+                    address: 'CrustBurger Main Store',
+                    city: 'Manila',
+                    estimatedTime: '15-20 mins',
+                    createdAt: '2025-02-20',
+                    placedAt: 'Feb 20, 2:30 PM',
+                    deliveredAt: 'Feb 20, 2:45 PM'
+                }
+            ];
+
+            try {
+                localStorage.setItem('crustburger_orders', JSON.stringify(orders));
+                document.getElementById('result').textContent = 
+                    '✅ Successfully added 3 test orders!\n\n' +
+                    'Order IDs:\n' +
+                    '1. ORD-001001 (Maria Cruz) - Pending\n' +
+                    '2. ORD-001002 (Juan Santos) - Preparing\n' +
+                    '3. ORD-001003 (Ana Garcia) - Completed\n\n' +
+                    'Try searching for these Order IDs on the Track page!';
+            } catch (err) {
+                document.getElementById('result').textContent = '❌ Error: ' + err.message;
+            }
+        }
+
+        function viewOrders() {
+            try {
+                const orders = JSON.parse(localStorage.getItem('crustburger_orders') || '[]');
+                document.getElementById('result').textContent = 
+                    '📦 Current Orders in localStorage:\n\n' + 
+                    JSON.stringify(orders, null, 2);
+            } catch (err) {
+                document.getElementById('result').textContent = 
+                    'No orders found or error: ' + err.message + 
+                    '\n\nClick "Add 3 Sample Orders" first!';
+            }
+        }
+
+        function clearOrders() {
+            if (confirm('Are you sure? This will delete all orders!')) {
+                localStorage.removeItem('crustburger_orders');
+                document.getElementById('result').textContent = '✅ All orders cleared!';
+            }
+        }
+
+        function goToTrack() {
+            window.location.href = '/track';
+        }
+
+        // Auto-load on page open
+        window.onload = function() {
+            document.getElementById('result').textContent = 
+                'Click "Add 3 Sample Orders" to get started!\n\n' +
+                'Sample Order IDs:\n' +
+                'ORD-001001\n' +
+                'ORD-001002\n' +
+                'ORD-001003';
+        };
+    </script>
+</body>
+</html>
