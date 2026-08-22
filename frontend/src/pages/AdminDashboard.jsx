@@ -16,6 +16,14 @@ const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
+  // Admin API helper with auth header
+  const adminApi = {
+    get: (url) => axios.get(url, { headers: { 'x-admin-email': currentUser?.email } }),
+    post: (url, data) => axios.post(url, data, { headers: { 'x-admin-email': currentUser?.email } }),
+    patch: (url, data) => axios.patch(url, data, { headers: { 'x-admin-email': currentUser?.email } }),
+    delete: (url) => axios.delete(url, { headers: { 'x-admin-email': currentUser?.email } }),
+  };
+
   // State management
   const [orders, setOrders] = useState([]);
   const [customers, setCustomers] = useState([]);
@@ -85,7 +93,7 @@ const AdminDashboard = () => {
 
     // Load riders
     try {
-      const response = await axios.get(`${API_BASE}/api/admin/riders`);
+      const response = await adminApi.get(`${API_BASE}/api/admin/riders`);
       if (response.data.success) {
         setRiders(response.data.data);
       }
@@ -240,7 +248,7 @@ const AdminDashboard = () => {
       alert(`Rider ${rider.name} assigned successfully!`);
 
       try {
-        await axios.patch(`API_BASE/api/admin/orders/${orderId}/assign`, {
+        await adminApi.patch(`${API_BASE}/api/admin/orders/${orderId}/assign`, {
           riderId: riderId,
           riderName: rider.name
         });
@@ -258,7 +266,7 @@ const AdminDashboard = () => {
     }
     
     try {
-      const response = await axios.post('API_BASE/api/admin/riders', newRiderForm);
+      const response = await adminApi.post(`${API_BASE}/api/admin/riders`, newRiderForm);
       if (response.data.success) {
         alert('Rider created successfully!');
         setNewRiderForm({ name: '', email: '', phone: '', password: '' });

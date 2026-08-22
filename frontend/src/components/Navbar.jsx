@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Heart, User, Flame, LogOut, ShieldCheck, ShoppingBag } from 'lucide-react';
+import { Menu, X, Heart, User, Flame, LogOut, ShieldCheck, ShoppingBag, ShoppingCart } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import CustomerNotificationBell from './CustomerNotificationBell';
+import { cartStore } from '../store/cartStore';
 import axios from 'axios';
 import API_BASE from '../config';
 
@@ -13,9 +14,18 @@ const Navbar = () => {
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [userOrderCount, setUserOrderCount] = useState(0);
   const [favoriteCount, setFavoriteCount] = useState(0);
+  const [cartCount, setCartCount] = useState(0);
   const location = useLocation();
   const navigate = useNavigate();
   const { currentUser, logout, isAdmin } = useAuth();
+
+  useEffect(() => {
+    const unsub = cartStore.subscribe((cart) => {
+      setCartCount(cart.reduce((sum, item) => sum + item.quantity, 0));
+    });
+    setCartCount(cartStore.getCart().reduce((sum, item) => sum + item.quantity, 0));
+    return unsub;
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 40);
@@ -150,6 +160,26 @@ const Navbar = () => {
                       animate={{ scale: 1 }}
                       className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold">
                       {favoriteCount}
+                    </motion.span>
+                  )}
+                </motion.button>
+              </Link>
+
+              {/* Cart */}
+              <Link to="/cart">
+                <motion.button
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="hidden md:flex w-10 h-10 rounded-xl items-center justify-center transition-colors relative"
+                  style={{ background: 'rgba(255,255,255,0.05)', color: 'rgba(255,255,255,0.5)' }}>
+                  <ShoppingCart size={18}/>
+                  {cartCount > 0 && (
+                    <motion.span 
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      className="absolute -top-1 -right-1 w-5 h-5 flex items-center justify-center rounded-full text-xs font-bold text-white"
+                      style={{ background: 'linear-gradient(135deg, #FF6B35, #F7931E)' }}>
+                      {cartCount > 9 ? '9+' : cartCount}
                     </motion.span>
                   )}
                 </motion.button>
@@ -378,6 +408,12 @@ const Navbar = () => {
                   <button className="w-full py-3 rounded-xl font-bold text-white text-sm"
                     style={{ background: 'linear-gradient(135deg, #FF6B35, #F7931E)' }}>
                     🔥 Order Now
+                  </button>
+                </Link>
+                <Link to="/cart" onClick={() => setIsMobileOpen(false)} className="block">
+                  <button className="w-full py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2"
+                    style={{ background: 'rgba(255,255,255,0.05)', color: 'rgba(255,255,255,0.6)', border: '1px solid rgba(255,255,255,0.1)' }}>
+                    🛒 Cart {cartCount > 0 && `(${cartCount})`}
                   </button>
                 </Link>
               </div>

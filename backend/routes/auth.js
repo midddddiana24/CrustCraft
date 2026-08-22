@@ -1,14 +1,15 @@
-// backend/routes/auth.js
 const express = require('express');
 const router = express.Router();
+const bcrypt = require('bcrypt');
 const { userDB } = require('../database');
 
+const SALT_ROUNDS = 10;
+
 // Signup
-router.post('/signup', (req, res) => {
+router.post('/signup', async (req, res) => {
   try {
     const { name, email, password, phone, address } = req.body;
     
-    // Validation
     if (!name || !email || !password) {
       return res.status(400).json({ 
         success: false,
@@ -16,7 +17,13 @@ router.post('/signup', (req, res) => {
       });
     }
 
-    // Check if email already exists
+    if (password.length < 6) {
+      return res.status(400).json({ 
+        success: false,
+        message: 'Password must be at least 6 characters' 
+      });
+    }
+
     const existingUser = userDB.getUserByEmail(email);
     if (existingUser) {
       return res.status(400).json({ 
@@ -25,11 +32,12 @@ router.post('/signup', (req, res) => {
       });
     }
 
-    // Create new user
+    const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
+
     const newUser = userDB.createUser({
       name,
       email,
-      password,
+      password: hashedPassword,
       phone: phone || '',
       address: address || ''
     });
@@ -41,14 +49,12 @@ router.post('/signup', (req, res) => {
       });
     }
 
-    console.log(`✅ New user registered: ${email}`);
     res.json({ 
       success: true,
       message: 'User registered successfully',
       user: newUser 
     });
   } catch (error) {
-    console.error('Signup error:', error);
     res.status(500).json({ 
       success: false,
       message: 'Signup failed. Please try again.' 
@@ -57,11 +63,10 @@ router.post('/signup', (req, res) => {
 });
 
 // Login
-router.post('/login', (req, res) => {
+router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Validation
     if (!email || !password) {
       return res.status(400).json({ 
         success: false,
@@ -69,25 +74,41 @@ router.post('/login', (req, res) => {
       });
     }
 
-    // Find user by email
     const user = userDB.getUserByEmail(email);
 
-    // Check password
-    if (!user || user.password !== password) {
+    if (!user) {
       return res.status(401).json({ 
         success: false,
         message: 'Invalid email or password' 
       });
     }
 
-    console.log(`✅ User logged in: ${email}`);
+    // Check if password is hashed (starts with $2b$) or plaintext (legacy)
+    let passwordMatch = false;
+    if (user.password && user.password.startsWith('$2b$')) {
+      passwordMatch = await bcrypt.compare(password, user.password);
+    } else {
+      // Legacy plaintext comparison - migrate password on successful login
+      passwordMatch = user.password === password;
+      if (passwordMatch) {
+        const hashed = await bcrypt.hash(password, SALT_ROUNDS);
+        userDB.updateUser(user.id, { password: hashed });
+      }
+    }
+
+    if (!passwordMatch) {
+      return res.status(401).json({ 
+        success: false,
+        message: 'Invalid email or password' 
+      });
+    }
+
     res.json({ 
       success: true,
       message: 'Login successful',
       user 
     });
   } catch (error) {
-    console.error('Login error:', error);
     res.status(500).json({ 
       success: false,
       message: 'Login failed. Please try again.' 
@@ -95,7 +116,7 @@ router.post('/login', (req, res) => {
   }
 });
 
-// Get all users (admin only - for debugging)
+// Get all users (admin only)
 router.get('/users', (req, res) => {
   try {
     const users = userDB.getAllUsers();
@@ -107,7 +128,6 @@ router.get('/users', (req, res) => {
       users 
     });
   } catch (error) {
-    console.error('Error fetching users:', error);
     res.status(500).json({ 
       success: false,
       message: 'Failed to fetch users' 
@@ -132,7 +152,6 @@ router.get('/users/:id', (req, res) => {
       user 
     });
   } catch (error) {
-    console.error('Error fetching user:', error);
     res.status(500).json({ 
       success: false,
       message: 'Failed to fetch user' 
@@ -158,14 +177,12 @@ router.patch('/users/:id', (req, res) => {
       });
     }
 
-    console.log(`✅ User updated: ${req.params.id}`);
     res.json({ 
       success: true,
       message: 'User updated successfully',
       user 
     });
   } catch (error) {
-    console.error('Error updating user:', error);
     res.status(500).json({ 
       success: false,
       message: 'Failed to update user' 

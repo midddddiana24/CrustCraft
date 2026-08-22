@@ -3,7 +3,7 @@ import ItemModal from '../components/ItemModal';
 import { cartStore } from '../store/cartStore';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Search, Heart, Plus, Check
+  Search, Heart, Plus, Check, Sparkles
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';

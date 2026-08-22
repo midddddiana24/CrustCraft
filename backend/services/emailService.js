@@ -1,8 +1,9 @@
 const nodemailer = require('nodemailer');
 
-console.log('📧 Initializing email service...');
-console.log('GMAIL_USER:', process.env.GMAIL_USER);
-console.log('GMAIL_PASS:', process.env.GMAIL_PASS ? '✅ Set' : '❌ Not set');
+const escapeHtml = (str) => {
+  if (!str) return '';
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+};
 
 // Create transporter with Gmail
 const transporter = nodemailer.createTransport({
@@ -48,7 +49,7 @@ const sendOrderConfirmation = async (orderData) => {
         </div>
 
         <div style="background-color: #111111; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 20px; margin-bottom: 20px;">
-          <p style="color: rgba(255,255,255,0.7); margin: 0 0 15px 0;">Dear ${customerName},</p>
+          <p style="color: rgba(255,255,255,0.7); margin: 0 0 15px 0;">Dear ${escapeHtml(customerName)},</p>
           <p style="color: rgba(255,255,255,0.6);">Thank you for ordering from CrustCraft! Your order has been received and is being prepared with love.</p>
           
           <div style="background-color: rgba(255,107,53,0.1); border-left: 4px solid #FF6B35; padding: 15px; margin: 20px 0; border-radius: 4px;">
@@ -149,7 +150,7 @@ const sendOrderStatusUpdate = async (orderData) => {
             <p style="margin: 10px 0 0 0; color: white; font-size: 18px;">${statusMessages[status] || statusMessages.pending}</p>
           </div>
 
-          <p style="color: rgba(255,255,255,0.6);">Hi ${customerName},</p>
+          <p style="color: rgba(255,255,255,0.6);">Hi ${escapeHtml(customerName)},</p>
           <p style="color: rgba(255,255,255,0.5);">Thank you for your patience. We'll notify you again when your order is ready!</p>
         </div>
       </div>
@@ -212,7 +213,7 @@ const sendAdminNotificationAlert = async (notificationData) => {
 
           <div style="background-color: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
             <p style="margin: 0 0 5px 0; color: rgba(255,255,255,0.5); font-size: 12px;">CUSTOMER INFO</p>
-            <p style="margin: 5px 0 0 0; color: white; font-weight: bold;">${customerName}</p>
+            <p style="margin: 5px 0 0 0; color: white; font-weight: bold;">${escapeHtml(customerName)}</p>
             <p style="margin: 5px 0 0 0; color: rgba(255,255,255,0.6); font-size: 14px;">${customerEmail}</p>
           </div>
 
@@ -235,7 +236,7 @@ const sendAdminNotificationAlert = async (notificationData) => {
     const mailOptions = {
       from: process.env.GMAIL_USER,
       to: adminEmail || process.env.GMAIL_USER,
-      subject: `🔔 ${typeEmojis[type] || 'New Notification'} - Order #${orderId} - ${customerName}`,
+      subject: `🔔 ${typeEmojis[type] || 'New Notification'} - Order #${orderId} - ${escapeHtml(customerName)}`,
       html: htmlContent,
     };
 

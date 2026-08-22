@@ -14,15 +14,39 @@ const { sendOrderConfirmation, sendOrderStatusUpdate, sendAdminNotificationAlert
 const app = express();
 const server = http.createServer(app);
 const io = socketIO(server, {
-  cors: { origin: '*', methods: ['GET', 'POST'] }
+  cors: { 
+    origin: process.env.CORS_ORIGIN || '*', 
+    methods: ['GET', 'POST', 'PATCH', 'DELETE'] 
+  }
 });
 
 const PORT = process.env.PORT || 5000;
 
 // ═══════════════ MIDDLEWARE ═══════════════
-app.use(cors());
-app.use(bodyParser.json());
+app.use(cors({ 
+  origin: process.env.CORS_ORIGIN || '*',
+  methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+app.use(bodyParser.json({ limit: '1mb' }));
 app.use(bodyParser.urlencoded({ extended: true }));
+
+// Basic input sanitization middleware
+const sanitizeInput = (str) => {
+  if (typeof str !== 'string') return str;
+  return str.replace(/<[^>]*>/g, '').trim().slice(0, 500);
+};
+
+app.use((req, res, next) => {
+  if (req.body && typeof req.body === 'object') {
+    for (const key of Object.keys(req.body)) {
+      if (typeof req.body[key] === 'string') {
+        req.body[key] = sanitizeInput(req.body[key]);
+      }
+    }
+  }
+  next();
+});
 
 const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
@@ -440,8 +464,21 @@ app.patch('/api/notifications/:notificationId/read', async (req, res) => {
 
 // ═══════════════ ADMIN ENDPOINTS ═══════════════
 
+// Simple admin auth middleware
+const requireAdmin = (req, res, next) => {
+  const email = req.headers['x-admin-email'];
+  if (!email) {
+    return res.status(401).json({ success: false, message: 'Admin authentication required' });
+  }
+  const user = userDB.getUserByEmail(email);
+  if (!user || user.role !== 'admin') {
+    return res.status(403).json({ success: false, message: 'Admin access required' });
+  }
+  next();
+};
+
 // Get admin statistics
-app.get('/api/admin/stats', async (req, res) => {
+app.get('/api/admin/stats', requireAdmin, async (req, res) => {
   try {
     const allOrders = orderDB.getAllOrders();
     const allUsers = userDB.getAllUsers();
@@ -477,10 +514,10 @@ app.get('/api/admin/stats', async (req, res) => {
 // ═══════════════ RIDER ENDPOINTS ═══════════════
 
 // Create a new rider (Admin only)
-app.post('/api/admin/riders', async (req, res) => {
+app.post('/api/admin/riders', requireAdmin, async (req, res) => {
   try {
     let { name, email, phone, password } = req.body;
-    if (!password) password = 'password123'; // Default password if empty
+    if (!password) password = 'rider' + Math.random().toString(36).slice(-8); // Random default password
     
     if (!name || !email) {
       return res.status(400).json({ success: false, message: 'Missing required fields' });
@@ -503,7 +540,7 @@ app.post('/api/admin/riders', async (req, res) => {
 });
 
 // Get all riders
-app.get('/api/admin/riders', async (req, res) => {
+app.get('/api/admin/riders', requireAdmin, async (req, res) => {
   try {
     const riders = userDB.getAllRiders();
     res.json({ success: true, data: riders });
@@ -513,7 +550,7 @@ app.get('/api/admin/riders', async (req, res) => {
 });
 
 // Assign order to rider
-app.patch('/api/admin/orders/:orderId/assign', async (req, res) => {
+app.patch('/api/admin/orders/:orderId/assign', requireAdmin, async (req, res) => {
   try {
     const { orderId } = req.params;
     const { riderId, riderName } = req.body;
