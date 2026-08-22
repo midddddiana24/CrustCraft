@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
-  ShoppingBag, Clock, MapPin, ChefHat, Truck,
+  ShoppingBag, Clock, MapPin, Truck,
   CheckCircle, AlertCircle, Package, TrendingUp,
   Calendar, User, Phone, Mail, ChevronDown, ChevronUp,
-  Zap, Home, Store
+  Home, Store
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
+import API_BASE from '../config';
 
 const OrderHistoryPage = () => {
   const { currentUser } = useAuth();
@@ -21,13 +22,12 @@ const OrderHistoryPage = () => {
     const loadOrders = async () => {
       try {
         if (currentUser && currentUser.email) {
-          const response = await fetch(`http://localhost:5000/api/orders/email/${encodeURIComponent(currentUser.email)}`);
+          const response = await fetch(`${API_BASE}/api/orders/email/${encodeURIComponent(currentUser.email)}`);
           const data = await response.json();
           if (!response.ok || !data.success) throw new Error(data.message || 'Unable to load orders');
           setOrders(data.data || []);
         }
       } catch (error) {
-        console.error('Error loading orders:', error);
       } finally { setLoading(false); }
     };
 
@@ -38,7 +38,7 @@ const OrderHistoryPage = () => {
   useEffect(() => {
     if (!currentUser || !currentUser.email) return;
     const refresh = async () => {
-      try { const r = await fetch(`http://localhost:5000/api/orders/email/${encodeURIComponent(currentUser.email)}`); const data = await r.json(); if (data.success) setOrders(data.data || []); } catch { /* retain last successful response */ }
+      try { const r = await fetch(`${API_BASE}/api/orders/email/${encodeURIComponent(currentUser.email)}`); const data = await r.json(); if (data.success) setOrders(data.data || []); } catch {}
     };
     const interval = setInterval(refresh, 15000);
     return () => clearInterval(interval);

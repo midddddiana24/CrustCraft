@@ -13,6 +13,7 @@ const ItemModal = ({ item, onClose }) => {
   const [selectedSize, setSelectedSize]             = useState('Medium');
   const [removedIngredients, setRemovedIngredients] = useState([]);
   const [extraToppings, setExtraToppings]           = useState([]);
+  const [specialInstructions, setSpecialInstructions] = useState('');
   const [added, setAdded]                           = useState(false);
   const [activeTab, setActiveTab]                   = useState('customize');
 
@@ -75,6 +76,7 @@ const ItemModal = ({ item, onClose }) => {
       crust:              '-',
       toppings:           extraToppings,
       removedIngredients,
+      instructions:       specialInstructions,
       price:              adjustedPrice,
       quantity,
     });
@@ -286,6 +288,8 @@ const ItemModal = ({ item, onClose }) => {
                     <ChefHat size={16} style={{ color:'#F7931E' }}/> Special Instructions
                   </h4>
                   <textarea placeholder="Allergies, extra crispy, less salt..."
+                    value={specialInstructions}
+                    onChange={(e) => setSpecialInstructions(e.target.value)}
                     rows={3} className="w-full px-5 py-4 rounded-2xl text-white font-medium focus:outline-none resize-none"
                     style={{ background:'#1A1A1A', border:'1.5px solid rgba(255,255,255,0.06)', caretColor:'#FF6B35' }}
                     onFocus={e => e.target.style.borderColor='#FF6B35'}

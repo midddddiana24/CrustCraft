@@ -10,6 +10,7 @@ import io from 'socket.io-client';
 import OrderNotificationModal from '../components/OrderNotificationModal';
 import { MapContainer, TileLayer, Marker, Polyline, useMap } from 'react-leaflet';
 import L from 'leaflet';
+import API_BASE from '../config';
 
 // Fix Leaflet's default icon path issues
 delete L.Icon.Default.prototype._getIconUrl;
@@ -80,7 +81,7 @@ const TrackOrderPage = () => {
   useEffect(() => {
     if (socketRef.current) return;
 
-    const socket = io('http://localhost:5000', {
+    const socket = io(API_BASE, {
       reconnection: true,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000,
@@ -91,7 +92,6 @@ const TrackOrderPage = () => {
     socketRef.current = socket;
 
     socket.on('connect', () => {
-      console.log('✅ Connected to WebSocket:', socket.id);
       // Rejoin tracking room if order exists
       if (order) {
         socket.emit('track_order', order.orderId || order.id);
@@ -99,15 +99,12 @@ const TrackOrderPage = () => {
     });
 
     socket.on('connect_error', (error) => {
-      console.error('❌ Connection error:', error);
     });
 
     socket.on('disconnect', (reason) => {
-      console.log('📴 Disconnected:', reason);
     });
 
     socket.on('order_status_changed', (data) => {
-      console.log('🔄 Order status changed:', data);
       if (order && data.orderId === (order.orderId || order.id)) {
         const newStatus = data.status;
         const statusLabel = statusConfig[newStatus]?.label || newStatus;
@@ -140,7 +137,6 @@ const TrackOrderPage = () => {
     });
 
     socket.on('notification_response', (data) => {
-      console.log('💬 Admin response received:', data);
       setNotifications((prev) =>
         prev.map((notif) =>
           notif.notificationId === data.notificationId
@@ -151,7 +147,6 @@ const TrackOrderPage = () => {
     });
 
     socket.on('rider_assigned', (data) => {
-      console.log('🏍️ Rider assigned:', data);
       if (order && data.orderId === (order.orderId || order.id)) {
         setOrder((prev) => ({
           ...prev,
@@ -198,7 +193,6 @@ const TrackOrderPage = () => {
       );
 
       if (updatedOrder && updatedOrder.status !== order.status) {
-        console.log('🔄 Order status updated from admin:', updatedOrder.status);
         
         const newStatus = updatedOrder.status;
         const statusLabel = statusConfig[newStatus]?.label || newStatus;
@@ -266,7 +260,6 @@ const TrackOrderPage = () => {
       );
 
       if (localOrder) {
-        console.log('📦 Order found in localStorage:', localOrder);
         setOrder(localOrder);
         
         // Load notifications from localStorage
@@ -285,7 +278,7 @@ const TrackOrderPage = () => {
       }
 
       // If not in localStorage, try backend
-      const response = await fetch(`http://localhost:5000/api/orders/${searchVal}`, {
+      const response = await fetch(`${API_BASE}/api/orders/${searchVal}`, {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' },
       });
@@ -318,7 +311,6 @@ const TrackOrderPage = () => {
       fetchNotifications(searchVal);
 
     } catch (err) {
-      console.error('Error fetching order:', err);
       setError('Failed to fetch order. Please try again.');
     } finally {
       setLoading(false);
@@ -328,14 +320,13 @@ const TrackOrderPage = () => {
   // Fetch notifications for the order
   const fetchNotifications = async (orderId) => {
     try {
-      const response = await fetch(`http://localhost:5000/api/notifications/${orderId}`);
+      const response = await fetch(`${API_BASE}/api/notifications/${orderId}`);
       const data = await response.json();
       if (data.success) {
         setNotifications(data.data || []);
         setNotificationCount(data.data.filter((n) => !n.isRead).length);
       }
     } catch (err) {
-      console.error('Error fetching notifications:', err);
     }
   };
 
@@ -345,14 +336,13 @@ const TrackOrderPage = () => {
     setRefreshing(true);
 
     try {
-      const response = await fetch(`http://localhost:5000/api/orders/${order.orderId || order.id}`);
+      const response = await fetch(`${API_BASE}/api/orders/${order.orderId || order.id}`);
       const data = await response.json();
 
       if (data.success) {
         setOrder(data.data);
       }
     } catch (err) {
-      console.error('Error refreshing order:', err);
     } finally {
       setRefreshing(false);
     }

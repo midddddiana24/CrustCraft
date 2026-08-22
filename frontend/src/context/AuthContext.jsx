@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
+import API_BASE from '../config';
 
 const AuthContext = createContext();
 
@@ -35,7 +36,7 @@ const AuthProvider = ({ children }) => {
 
     try {
       // Try real backend first
-      const res = await axios.post('http://localhost:5000/api/auth/signup', userData, { timeout: 5000 });
+      const res = await axios.post(`${API_BASE}/api/auth/signup`, userData, { timeout: 5000 });
       if (res.data && res.data.user) {
         clearOldUserData();
         const user = res.data.user;
@@ -67,7 +68,6 @@ const AuthProvider = ({ children }) => {
         setCurrentUser(newUser);
         return { success: true, user: newUser };
       } catch (localErr) {
-        console.error('Signup error:', localErr);
         return { success: false, error: 'Signup failed. Please try again.' };
       }
     }
@@ -88,7 +88,7 @@ const AuthProvider = ({ children }) => {
 
     try {
       // Try real backend first
-      const res = await axios.post('http://localhost:5000/api/auth/login', { email, password }, { timeout: 5000 });
+      const res = await axios.post(`${API_BASE}/api/auth/login`, { email, password }, { timeout: 5000 });
       if (res.data && res.data.user) {
         clearOldUserData();
         const user = res.data.user;

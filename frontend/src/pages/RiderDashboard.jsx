@@ -5,6 +5,7 @@ import axios from 'axios';
 import io from 'socket.io-client';
 import { MapContainer, TileLayer, Marker, Polyline, useMap } from 'react-leaflet';
 import L from 'leaflet';
+import API_BASE from '../config';
 
 // Fix Leaflet's default icon path issues
 delete L.Icon.Default.prototype._getIconUrl;
@@ -76,26 +77,23 @@ const RiderDashboard = () => {
     // Check if the user is a rider. We assume they are if they reached this page specifically or they have a rider role
     if (currentUser.role !== 'rider' && !currentUser.email.includes('rider')) {
        // Just a fallback check if the role isn't strictly set in the app state yet.
-       console.warn('User may not be a rider. Proceeding anyway for demo purposes.');
     }
 
     loadAssignedOrders();
 
     // Socket Setup
-    const socket = io('http://localhost:5000', {
+    const socket = io(API_BASE, {
       reconnection: true
     });
     
     socketRef.current = socket;
 
     socket.on('connect', () => {
-      console.log('✅ Rider connected to WebSocket:', socket.id);
       socket.emit('track_order', `rider_${currentUser.id}`);
     });
 
     socket.on('rider_assigned', (data) => {
       if (data.riderId === currentUser.id) {
-        console.log('🔔 New order assigned:', data);
         loadAssignedOrders();
       }
     });
@@ -109,7 +107,7 @@ const RiderDashboard = () => {
   const loadAssignedOrders = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`http://localhost:5000/api/orders/rider/${currentUser.id}`);
+      const response = await axios.get(`${API_BASE}/api/orders/rider/${currentUser.id}`);
       if (response.data.success) {
         const activeOrders = response.data.data.filter(o => o.status !== 'completed' && o.status !== 'cancelled' && o.status !== 'failed');
         setOrders(activeOrders);
@@ -121,7 +119,6 @@ const RiderDashboard = () => {
         }
       }
     } catch (err) {
-      console.error('Failed to load rider orders:', err);
       setError('Could not load assigned orders.');
     } finally {
       setLoading(false);
@@ -133,7 +130,7 @@ const RiderDashboard = () => {
     const nextStatus = statusConfig[currentStatus].nextStatus;
 
     try {
-      const response = await axios.patch(`http://localhost:5000/api/orders/${orderId}/status`, {
+      const response = await axios.patch(`${API_BASE}/api/orders/${orderId}/status`, {
         status: nextStatus,
         customerEmail: activeOrder.customerEmail,
         customerPhone: activeOrder.phone,
@@ -161,7 +158,6 @@ const RiderDashboard = () => {
         loadAssignedOrders();
       }
     } catch (err) {
-      console.error('Error updating status:', err);
       alert('Failed to update status.');
     }
   };
@@ -181,14 +177,12 @@ const RiderDashboard = () => {
           setCurrentRiderLocation({ lat, lng });
           
           // Send to API
-          axios.post(`http://localhost:5000/api/rider/${currentUser.id}/location`, {
+          axios.post(`${API_BASE}/api/rider/${currentUser.id}/location`, {
              lat, lng, orderId
-          }).catch(console.error);
+          }).catch(() => {});
 
-          console.log(`📍 Transmitting location: ${lat}, ${lng}`);
         },
         (error) => {
-          console.error("Error watching location:", error);
           setIsTransmittingLocation(false);
         },
         { enableHighAccuracy: true, maximumAge: 10000, timeout: 5000 }

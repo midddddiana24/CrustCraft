@@ -1,14 +1,14 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import ItemModal from '../components/ItemModal';
 import { cartStore } from '../store/cartStore';
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Search, Heart, ShoppingCart, X, Plus, Minus, Trash2, 
-  Sparkles, ArrowRight, Check
+  Search, Heart, Plus, Check
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
+import API_BASE from '../config';
 
 const FavoritesPage = () => {
   const { currentUser } = useAuth();
@@ -17,23 +17,21 @@ const FavoritesPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedItem, setSelectedItem] = useState(null);
   const [addedItems, setAddedItems] = useState([]);
-  const heroRef = useRef(null);
-  const { scrollYProgress } = useScroll();
-  const heroY = useTransform(scrollYProgress, [0, 0.3], [0, -80]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.3], [1, 0]);
+  const [loading, setLoading] = useState(true);
 
-  // Favorites are saved per account in SQLite so they follow the customer to any device.
   useEffect(() => {
-    if (!currentUser?.id) { setFavorites([]); return; }
+    if (!currentUser?.id) { setFavorites([]); setLoading(false); return; }
     const loadData = async () => {
+      setLoading(true);
       try {
         const [menuResponse, favoriteResponse] = await Promise.all([
-          axios.get('http://localhost:5000/api/menu?active=true'),
-          axios.get(`http://localhost:5000/api/users/${currentUser.id}/favorites`)
+          axios.get(`${API_BASE}/api/menu?active=true`),
+          axios.get(`${API_BASE}/api/users/${currentUser.id}/favorites`)
         ]);
         setMenuItems(menuResponse.data.data || []);
         setFavorites(favoriteResponse.data.data || []);
-      } catch (err) { console.error('Error loading data:', err); }
+      } catch {}
+      setLoading(false);
     };
     loadData();
   }, [currentUser?.id]);
@@ -45,10 +43,10 @@ const FavoritesPage = () => {
   const toggleFavorite = async (itemId) => {
     if (!currentUser?.id) return;
     try {
-      await axios.delete(`http://localhost:5000/api/users/${currentUser.id}/favorites/${itemId}`);
+      await axios.delete(`${API_BASE}/api/users/${currentUser.id}/favorites/${itemId}`);
       setFavorites(prev => prev.filter(f => f.id !== itemId));
       window.dispatchEvent(new Event('favorites-updated'));
-    } catch (err) { console.error('Unable to remove favorite:', err); }
+    } catch {}
   };
 
   const handleAddToCart = (e, item) => {
@@ -74,7 +72,7 @@ const FavoritesPage = () => {
   return (
     <div style={{ background: '#0A0A0A', minHeight: '100vh' }}>
       {/* Header */}
-      <section ref={heroRef} className="relative overflow-hidden py-24"
+      <section className="relative overflow-hidden py-24"
         style={{ background: 'linear-gradient(135deg, #0A0A0A 0%, #1a0f0a 50%, #0A0A0A 100%)' }}>
         <div className="absolute inset-0 opacity-10"
           style={{
@@ -83,12 +81,12 @@ const FavoritesPage = () => {
             backgroundSize: '60px 60px'
           }}
         />
-        <motion.div style={{ y: heroY, opacity: heroOpacity }} className="absolute inset-0 pointer-events-none">
+        <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full blur-3xl opacity-20"
             style={{ background: 'radial-gradient(circle, #FF6B35, transparent)' }} />
           <div className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full blur-3xl opacity-20"
             style={{ background: 'radial-gradient(circle, #FF6B35, transparent)' }} />
-        </motion.div>
+        </div>
         <div className="container mx-auto px-6 text-center relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -148,7 +146,17 @@ const FavoritesPage = () => {
         </motion.div>
 
         {/* Empty State */}
-        {filteredFavorites.length === 0 ? (
+        {loading ? (
+          <div className="text-center py-20">
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
+              className="w-12 h-12 rounded-full border-2 mx-auto mb-4"
+              style={{ borderColor: '#FF6B35', borderTopColor: 'transparent' }}
+            />
+            <p style={{ color: 'rgba(255,255,255,0.5)' }}>Loading favorites...</p>
+          </div>
+        ) : filteredFavorites.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}

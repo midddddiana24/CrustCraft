@@ -5,6 +5,7 @@ import {
   Trash2, Reply, Eye, EyeOff, Filter, Archive, Inbox, AlertTriangle
 } from 'lucide-react';
 import io from 'socket.io-client';
+import API_BASE from '../config';
 
 const AdminNotificationsPanel = () => {
   const [notifications, setNotifications] = useState([]);
@@ -19,7 +20,7 @@ const AdminNotificationsPanel = () => {
 
   // Initialize WebSocket connection for real-time notifications
   useEffect(() => {
-    socketRef.current = io('http://localhost:5000', {
+    socketRef.current = io(API_BASE, {
       reconnection: true,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000,
@@ -27,11 +28,9 @@ const AdminNotificationsPanel = () => {
     });
 
     socketRef.current.on('connect', () => {
-      console.log('✅ Admin connected to notifications');
     });
 
     socketRef.current.on('customer_notification', (data) => {
-      console.log('🔔 New customer notification received:', data);
       const newNotif = {
         notificationId: data.notificationId,
         orderId: data.orderId,
@@ -64,7 +63,7 @@ const AdminNotificationsPanel = () => {
   const fetchNotifications = async () => {
     try {
       setLoadingNotifications(true);
-      const response = await fetch('http://localhost:5000/api/notifications/admin/all');
+      const response = await fetch(`${API_BASE}/api/notifications/admin/all`);
       const data = await response.json();
       
       if (data.success) {
@@ -73,12 +72,9 @@ const AdminNotificationsPanel = () => {
         // Calculate unread count from the response
         const unread = data.unreadCount || allNotifs.filter((n) => !n.isRead).length;
         setUnreadCount(unread);
-        console.log(`📊 Loaded ${allNotifs.length} notifications, ${unread} unread`);
       } else {
-        console.error('Failed to fetch notifications:', data.message);
       }
     } catch (err) {
-      console.error('Error fetching notifications:', err);
     } finally {
       setLoadingNotifications(false);
     }
@@ -86,7 +82,7 @@ const AdminNotificationsPanel = () => {
 
   const handleMarkAsRead = async (notificationId) => {
     try {
-      const response = await fetch(`http://localhost:5000/api/notifications/${notificationId}/read`, {
+      const response = await fetch(`${API_BASE}/api/notifications/${notificationId}/read`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
       });
@@ -100,7 +96,6 @@ const AdminNotificationsPanel = () => {
         setUnreadCount((prev) => Math.max(0, prev - 1));
       }
     } catch (err) {
-      console.error('Error marking as read:', err);
     }
   };
 
@@ -110,7 +105,7 @@ const AdminNotificationsPanel = () => {
     setSendingResponse(true);
     try {
       const response = await fetch(
-        `http://localhost:5000/api/notifications/${notificationId}/read`,
+        `${API_BASE}/api/notifications/${notificationId}/read`,
         {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
@@ -142,7 +137,6 @@ const AdminNotificationsPanel = () => {
         alert('✅ Response sent to customer!');
       }
     } catch (err) {
-      console.error('Error sending response:', err);
       alert('❌ Failed to send response');
     } finally {
       setSendingResponse(false);
@@ -157,7 +151,6 @@ const AdminNotificationsPanel = () => {
         prev.filter((n) => n.notificationId !== notificationId)
       );
     } catch (err) {
-      console.error('Error deleting notification:', err);
     }
   };
 

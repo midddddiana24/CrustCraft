@@ -3,8 +3,8 @@ import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-route
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import ErrorBoundary from './components/ErrorBoundary';
 
-// Lazy load pages to prevent blocking
 const HomePage = React.lazy(() => import('./pages/HomePage'));
 const MenuPage = React.lazy(() => import('./pages/MenuPage'));
 const OrderPage = React.lazy(() => import('./pages/OrderPage'));
@@ -15,19 +15,25 @@ const FavoritesPage = React.lazy(() => import('./pages/FavoritesPage'));
 const ProfilePage = React.lazy(() => import('./pages/ProfilePage'));
 const LoginPage = React.lazy(() => import('./pages/LoginPage'));
 const SignupPage = React.lazy(() => import('./pages/SignupPage'));
+const CartPage = React.lazy(() => import('./pages/CartPage'));
+const NotFoundPage = React.lazy(() => import('./pages/NotFoundPage'));
 const AdminDashboard = React.lazy(() => import('./pages/AdminDashboard'));
 const RiderDashboard = React.lazy(() => import('./pages/RiderDashboard'));
 
 const LoadingFallback = () => (
-  <div style={{ color: 'white', padding: '40px', textAlign: 'center' }}>
-    Loading page...
+  <div style={{ color: 'white', padding: '40px', textAlign: 'center', background: '#0A0A0A', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <div>
+      <div style={{ fontSize: '48px', marginBottom: '16px' }}>🍕</div>
+      <p>Loading...</p>
+    </div>
   </div>
 );
 
-function AppContent({ notifications, removeNotification }) {
+function AppContent() {
   const location = useLocation();
   const isAdminRoute = location.pathname === '/admin';
-  
+  const isRiderRoute = location.pathname === '/rider';
+
   if (isAdminRoute) {
     return (
       <Suspense fallback={<LoadingFallback />}>
@@ -38,8 +44,6 @@ function AppContent({ notifications, removeNotification }) {
     );
   }
 
-  const isRiderRoute = location.pathname === '/rider';
-  
   if (isRiderRoute) {
     return (
       <Suspense fallback={<LoadingFallback />}>
@@ -58,6 +62,7 @@ function AppContent({ notifications, removeNotification }) {
           <Routes>
             <Route path="/"          element={<HomePage />} />
             <Route path="/menu"      element={<MenuPage />} />
+            <Route path="/cart"      element={<CartPage />} />
             <Route path="/order"     element={<OrderPage />} />
             <Route path="/track"     element={<TrackOrderPage />} />
             <Route path="/history"   element={<OrderHistoryPage />} />
@@ -66,6 +71,7 @@ function AppContent({ notifications, removeNotification }) {
             <Route path="/profile"   element={<ProfilePage />} />
             <Route path="/login"     element={<LoginPage />} />
             <Route path="/signup"    element={<SignupPage />} />
+            <Route path="*"          element={<NotFoundPage />} />
           </Routes>
         </Suspense>
       </main>
@@ -75,18 +81,14 @@ function AppContent({ notifications, removeNotification }) {
 }
 
 function App() {
-  const [notifications, setNotifications] = useState([]);
-
-  const removeNotification = (id) => {
-    setNotifications(prev => prev.filter(n => n.id !== id));
-  };
-
   return (
-    <AuthProvider>
-      <Router>
-        <AppContent notifications={notifications} removeNotification={removeNotification} />
-      </Router>
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <Router>
+          <AppContent />
+        </Router>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }
 

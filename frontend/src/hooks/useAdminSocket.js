@@ -5,9 +5,7 @@ let ioFunc = null;
 try {
   const socketIO = require('socket.io-client');
   ioFunc = socketIO.default || socketIO;
-} catch (e) {
-  console.warn('socket.io-client not available in browser');
-}
+} catch (e) {}
 
 function useAdminSocket() {
   const [socket, setSocket] = useState(null);
@@ -28,7 +26,8 @@ function useAdminSocket() {
     if (!ioFunc) return;
 
     try {
-      const newSocket = ioFunc('http://localhost:5000', {
+      const API_BASE = import.meta.env?.VITE_API_URL || 'http://localhost:5000';
+      const newSocket = ioFunc(API_BASE, {
         reconnection: true,
         reconnectionDelay: 1000,
         reconnectionDelayMax: 5000,
@@ -44,9 +43,7 @@ function useAdminSocket() {
 
       setSocket(newSocket);
       return () => newSocket.disconnect();
-    } catch (error) {
-      console.error('Socket error:', error);
-    }
+    } catch (error) {}
   }, [addNotification]);
 
   return { socket, notifications, isConnected, addNotification, removeNotification };

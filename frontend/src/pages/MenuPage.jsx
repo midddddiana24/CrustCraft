@@ -1,15 +1,14 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import ItemModal from '../components/ItemModal';
-import { cartStore } from '../store/cartStore';  // ← add this line
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+import { cartStore } from '../store/cartStore';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Search, Star, Flame, Clock, 
-  ShoppingCart, Heart, 
-  Sparkles, ArrowRight, X, Plus, Check
+  Search, Heart, Plus, Check
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
+import API_BASE from '../config';
 
 const MenuPage = () => {
   const { currentUser } = useAuth();
@@ -17,29 +16,26 @@ const MenuPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState('popular');
   const [addedItems, setAddedItems] = useState([]);
-  const [hoveredItem, setHoveredItem] = useState(null);
   const [cartCount, setCartCount] = useState(0);
   const [selectedItem, setSelectedItem] = useState(null);
   const [menuItems, setMenuItems] = useState([]);
   const [favorites, setFavorites] = useState([]);
-  const heroRef = useRef(null);
-  const { scrollYProgress } = useScroll();
-  const heroY = useTransform(scrollYProgress, [0, 0.3], [0, -80]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.3], [1, 0]);
+  const [loading, setLoading] = useState(true);
+  const searchTimeout = useRef(null);
 
   // Menu and favorites are account data, not browser data.
   useEffect(() => {
     const loadMenuItems = async () => {
+      setLoading(true);
       try {
-        const menuResponse = await axios.get('http://localhost:5000/api/menu?active=true');
+        const menuResponse = await axios.get(`${API_BASE}/api/menu?active=true`);
         setMenuItems(menuResponse.data.data || []);
         if (currentUser?.id) {
-          const favoriteResponse = await axios.get(`http://localhost:5000/api/users/${currentUser.id}/favorites`);
+          const favoriteResponse = await axios.get(`${API_BASE}/api/users/${currentUser.id}/favorites`);
           setFavorites(favoriteResponse.data.data || []);
         } else setFavorites([]);
-      } catch (err) {
-        console.error('❌ Error loading menu:', err);
-      }
+      } catch {}
+      setLoading(false);
     };
 
     loadMenuItems();
@@ -71,9 +67,8 @@ const MenuPage = () => {
     ? filteredItems
     : filteredItems.filter(item => item.category.toLowerCase().replace(/\s+/g, '') === activeCategory);
 
-  const handleAddToCart = (e, item) => {
+  const handleAddToCart = useCallback((e, item) => {
     e.stopPropagation();
-    console.log('📦 MenuPage: Adding to cart:', item);
     cartStore.addItem({
       id: item.id,
       name: item.name,
@@ -84,11 +79,10 @@ const MenuPage = () => {
       crust: '-',
       toppings: [],
     });
-    console.log('✅ MenuPage: Item added to cart');
     setAddedItems(prev => [...prev, item.id]);
     setCartCount(prev => prev + 1);
     setTimeout(() => setAddedItems(prev => prev.filter(i => i !== item.id)), 2000);
-  };
+  }, []);
 
   const toggleFavorite = async (e, item) => {
     e.stopPropagation();
@@ -96,14 +90,14 @@ const MenuPage = () => {
     const isFavorited = favorites.some(f => f.id === item.id);
     try {
       if (isFavorited) {
-        await axios.delete(`http://localhost:5000/api/users/${currentUser.id}/favorites/${item.id}`);
+        await axios.delete(`${API_BASE}/api/users/${currentUser.id}/favorites/${item.id}`);
         setFavorites(prev => prev.filter(f => f.id !== item.id));
       } else {
-        const response = await axios.post(`http://localhost:5000/api/users/${currentUser.id}/favorites/${item.id}`);
+        const response = await axios.post(`${API_BASE}/api/users/${currentUser.id}/favorites/${item.id}`);
         setFavorites(response.data.data || []);
       }
       window.dispatchEvent(new Event('favorites-updated'));
-    } catch (err) { console.error('Unable to update favorite:', err); }
+    } catch {}
   };
 
   const handleOpenModal = (item) => {
@@ -123,6 +117,12 @@ const MenuPage = () => {
     hidden: { opacity: 0, y: 30 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.4 } }
   };
+
+  const handleSearchChange = useCallback((e) => {
+    const value = e.target.value;
+    if (searchTimeout.current) clearTimeout(searchTimeout.current);
+    searchTimeout.current = setTimeout(() => setSearchTerm(value), 300);
+  }, []);
 
   return (
     <div style={{ background: '#0A0A0A', minHeight: '100vh' }}>
@@ -162,7 +162,7 @@ const MenuPage = () => {
       <div className="container mx-auto px-6 py-12">
         <div className="relative mb-4">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5" style={{ color: 'rgba(255,255,255,0.3)' }} />
-          <input type="text" placeholder="Search items..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
+          <input type="text" placeholder="Search items..." defaultValue={searchTerm} onChange={handleSearchChange}
             className="w-full pl-12 pr-4 py-3 rounded-xl font-medium focus:outline-none"
             style={{ background: '#1A1A1A', border: '1px solid rgba(255,255,255,0.08)', color: 'white' }} />
         </div>
@@ -190,7 +190,17 @@ const MenuPage = () => {
         <motion.div variants={containerVariants} initial="hidden" animate="visible"
           key={`${activeCategory}-${searchTerm}-${sortBy}`}
           className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {filteredByCategory.length === 0 ? (
+          {loading ? (
+            <div className="col-span-full flex flex-col items-center justify-center py-20">
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
+                className="w-12 h-12 rounded-full border-2 mb-4"
+                style={{ borderColor: '#FF6B35', borderTopColor: 'transparent' }}
+              />
+              <p style={{ color: 'rgba(255,255,255,0.5)' }}>Loading menu...</p>
+            </div>
+          ) : filteredByCategory.length === 0 ? (
             <div className="col-span-full flex flex-col items-center justify-center py-20">
               <Search size={64} className="text-white/20 mb-4" />
               <p className="text-white/50 text-xl font-bold">No items found</p>

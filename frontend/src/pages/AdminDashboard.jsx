@@ -8,6 +8,7 @@ import {
   TrendingUp, AlertCircle, Zap, Bike, MapPin
 } from 'lucide-react';
 import AdminNotificationsPanel from '../components/AdminNotificationsPanel';
+import API_BASE from '../config';
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -55,15 +56,15 @@ const AdminDashboard = () => {
     // Every admin works from the same database-backed users, orders, and menu.
     try {
       const [usersResponse, ordersResponse, menuResponse] = await Promise.all([
-        axios.get('http://localhost:5000/api/auth/users'),
-        axios.get('http://localhost:5000/api/orders'),
-        axios.get('http://localhost:5000/api/menu')
+        axios.get(`${API_BASE}/api/auth/users`),
+        axios.get(`${API_BASE}/api/orders`),
+        axios.get(`${API_BASE}/api/menu`)
       ]);
       const sharedOrders = ordersResponse.data.data || [];
       setOrders(sharedOrders);
       generateSuggestions(sharedOrders);
       let sharedMenu = menuResponse.data.data || [];
-      if (!sharedMenu.length) sharedMenu = (await axios.post('http://localhost:5000/api/menu/seed')).data.data || [];
+      if (!sharedMenu.length) sharedMenu = (await axios.post(`${API_BASE}/api/menu/seed`)).data.data || [];
       setMenuItems(sharedMenu);
       const formattedCustomers = (usersResponse.data.users || []).filter(user => user.role === 'customer').map((user, idx) => {
         const userOrders = sharedOrders.filter(o => o.customerEmail === user.email);
@@ -80,17 +81,15 @@ const AdminDashboard = () => {
       });
       setCustomers(formattedCustomers);
     } catch (err) {
-      console.error('Error loading customers:', err);
     }
 
     // Load riders
     try {
-      const response = await axios.get('http://localhost:5000/api/admin/riders');
+      const response = await axios.get(`${API_BASE}/api/admin/riders`);
       if (response.data.success) {
         setRiders(response.data.data);
       }
     } catch (err) {
-      console.error('Error loading riders:', err);
     }
 
     // Load notifications
@@ -98,7 +97,6 @@ const AdminDashboard = () => {
       const savedNotifications = JSON.parse(localStorage.getItem('crustburger_notifications') || '[]');
       setNotifications(savedNotifications.length > 0 ? savedNotifications : []);
     } catch (err) {
-      console.error('Error loading notifications:', err);
     }
   };
 
@@ -170,8 +168,6 @@ const AdminDashboard = () => {
   const updateOrderStatus = async (orderId, newStatus) => {
     const order = orders.find(o => o.orderId === orderId);
     if (!order) return;
-    
-    console.log('✅ Status updated to:', newStatus);
 
     // Create notification for customer
     const statusMessages = {
@@ -199,7 +195,7 @@ const AdminDashboard = () => {
     };
 
     try {
-      await axios.patch(`http://localhost:5000/api/orders/${orderId}/status`, {
+      await axios.patch(`API_BASE/api/orders/${orderId}/status`, {
           status: newStatus,
           customerEmail: order.customerEmail,
           customerPhone: order.phone,
@@ -244,13 +240,12 @@ const AdminDashboard = () => {
       alert(`Rider ${rider.name} assigned successfully!`);
 
       try {
-        await axios.patch(`http://localhost:5000/api/admin/orders/${orderId}/assign`, {
+        await axios.patch(`API_BASE/api/admin/orders/${orderId}/assign`, {
           riderId: riderId,
           riderName: rider.name
         });
       } catch (err) { throw err; }
     } catch (error) {
-      console.error('Error assigning rider:', error);
       alert('Failed to assign rider. Please try again.');
     }
   };
@@ -263,20 +258,19 @@ const AdminDashboard = () => {
     }
     
     try {
-      const response = await axios.post('http://localhost:5000/api/admin/riders', newRiderForm);
+      const response = await axios.post('API_BASE/api/admin/riders', newRiderForm);
       if (response.data.success) {
         alert('Rider created successfully!');
         setNewRiderForm({ name: '', email: '', phone: '', password: '' });
         loadAllData(); // Refresh list
       }
     } catch (error) {
-      console.error('Error creating rider:', error);
       alert(error.response?.data?.error || 'Failed to create rider');
     }
   };
 
   const deleteOrder = async (orderId) => {
-    await axios.delete(`http://localhost:5000/api/orders/${orderId}`);
+    await axios.delete(`API_BASE/api/orders/${orderId}`);
     const updated = orders.filter(o => o.orderId !== orderId);
     setOrders(updated);
     generateSuggestions(updated);
@@ -293,7 +287,7 @@ const AdminDashboard = () => {
         imageUrl: newItemForm.imageUrl || '',
         status: 'active'
       };
-      const response = await axios.post('http://localhost:5000/api/menu', newItem);
+      const response = await axios.post('API_BASE/api/menu', newItem);
       const updated = [...menuItems, response.data.data];
       setMenuItems(updated);
       setNewItemForm({ name: '', price: '', category: '', stock: '', image: '', imageUrl: '' });
@@ -327,20 +321,20 @@ const AdminDashboard = () => {
       { id: 18, name: 'Iced Coffee', price: 69, category: 'Drinks', stock: 100, image: '☕', emoji: '☕', calories: 120, imageUrl: '/menu-images/drinks/iced-coffee.png', status: 'active' },
     ];
     try {
-      const created = await Promise.all(sampleItems.map(({ id, emoji, ...item }) => axios.post('http://localhost:5000/api/menu', item)));
+      const created = await Promise.all(sampleItems.map(({ id, emoji, ...item }) => axios.post('API_BASE/api/menu', item)));
       setMenuItems(created.map(response => response.data.data));
       generateSuggestions(orders);
-    } catch (error) { console.error('Unable to load sample menu:', error); }
+    } catch (error) { }
   };
 
   const updateMenuItem = async (id, updates) => {
-    const response = await axios.patch(`http://localhost:5000/api/menu/${id}`, updates);
+    const response = await axios.patch(`API_BASE/api/menu/${id}`, updates);
     setMenuItems(menuItems.map(m => m.id === id ? response.data.data : m));
     setEditingItem(null);
   };
 
   const deleteMenuItem = async (id) => {
-    await axios.delete(`http://localhost:5000/api/menu/${id}`);
+    await axios.delete(`API_BASE/api/menu/${id}`);
     setMenuItems(menuItems.filter(m => m.id !== id));
   };
 

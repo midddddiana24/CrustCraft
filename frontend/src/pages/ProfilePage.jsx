@@ -49,7 +49,6 @@ const ProfilePage = () => {
         setEditData(currentUser);
       }
     } catch (err) {
-      console.error('Error loading data:', err);
     }
   }, [currentUser]);
 

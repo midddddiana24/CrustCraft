@@ -1,33 +1,44 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { motion } from 'framer-motion';
 import { 
   ChefHat, Clock, Star, Truck, 
   Flame, ArrowRight, Sparkles,
-  Pizza, Award
+  Award
 } from 'lucide-react';
+import API_BASE from '../config';
 
 const HomePage = () => {
   const [activeTab, setActiveTab] = useState('Burgers');
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [menuItems, setMenuItems] = useState([]);
+  const mouseRef = useRef({ x: 0, y: 0 });
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const rafRef = useRef(null);
 
   useEffect(() => {
-    const handleMouse = (e) => setMousePos({ x: e.clientX, y: e.clientY });
-    window.addEventListener('mousemove', handleMouse);
-    return () => window.removeEventListener('mousemove', handleMouse);
+    const handleMouse = (e) => {
+      mouseRef.current = { x: e.clientX, y: e.clientY };
+      if (!rafRef.current) {
+        rafRef.current = requestAnimationFrame(() => {
+          setMousePos(mouseRef.current);
+          rafRef.current = null;
+        });
+      }
+    };
+    window.addEventListener('mousemove', handleMouse, { passive: true });
+    return () => {
+      window.removeEventListener('mousemove', handleMouse);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
   }, []);
 
-  // The menu is shared by every customer and maintained by the admin API.
   useEffect(() => {
     const loadMenu = async () => {
       try {
-        const response = await axios.get('http://localhost:5000/api/menu?active=true');
+        const response = await axios.get(`${API_BASE}/api/menu?active=true`);
         setMenuItems(response.data.data || []);
-      } catch (err) {
-        console.error('Error loading menu:', err);
-      }
+      } catch {}
     };
     loadMenu();
   }, []);
@@ -151,7 +162,7 @@ const HomePage = () => {
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3, duration: 0.8 }}
-                className="text-7xl md:text-8xl font-black mb-6 leading-none tracking-tight"
+                className="text-5xl sm:text-7xl md:text-8xl font-black mb-6 leading-none tracking-tight"
               >
                 <span className="text-white block">Craft Your</span>
                 <span className="gradient-text block">Perfect</span>
@@ -202,7 +213,7 @@ const HomePage = () => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.8 }}
-                className="grid grid-cols-4 gap-6"
+                className="grid grid-cols-2 md:grid-cols-4 gap-6"
               >
                 {stats.map((stat, i) => (
                   <div key={i} className="text-center">

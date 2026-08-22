@@ -5,6 +5,7 @@ import { Menu, X, Heart, User, Flame, LogOut, ShieldCheck, ShoppingBag } from 'l
 import { useAuth } from '../context/AuthContext';
 import CustomerNotificationBell from './CustomerNotificationBell';
 import axios from 'axios';
+import API_BASE from '../config';
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -27,7 +28,7 @@ const Navbar = () => {
     const loadOrderCount = async () => {
       if (!currentUser?.email) return setUserOrderCount(0);
       try {
-        const response = await axios.get(`http://localhost:5000/api/orders/email/${encodeURIComponent(currentUser.email)}`);
+        const response = await axios.get(`${API_BASE}/api/orders/email/${encodeURIComponent(currentUser.email)}`);
         setUserOrderCount((response.data.data || []).length);
       } catch { setUserOrderCount(0); }
     };
@@ -39,7 +40,7 @@ const Navbar = () => {
     const loadFavorites = async () => {
       if (!currentUser?.id) return setFavoriteCount(0);
       try {
-        const response = await axios.get(`http://localhost:5000/api/users/${currentUser.id}/favorites`);
+        const response = await axios.get(`${API_BASE}/api/users/${currentUser.id}/favorites`);
         setFavoriteCount((response.data.data || []).length);
       } catch (error) { setFavoriteCount(0); }
     };

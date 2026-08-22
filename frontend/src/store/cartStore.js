@@ -1,10 +1,23 @@
-// frontend/src/store/cartStore.js
-// Simple shared in-memory cart — no localStorage needed
+import API_BASE from '../config';
 
-let cart = [];
+const STORAGE_KEY = 'crustcraft_cart';
+
+const loadCart = () => {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return stored ? JSON.parse(stored) : [];
+  } catch {
+    return [];
+  }
+};
+
+let cart = loadCart();
 const listeners = new Set();
 
-const notify = () => listeners.forEach(fn => fn([...cart]));
+const persistAndNotify = () => {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cart)); } catch {}
+  listeners.forEach(fn => fn([...cart]));
+};
 
 export const cartStore = {
   getCart: () => [...cart],
@@ -16,7 +29,7 @@ export const cartStore = {
     } else {
       cart.push({ ...item, quantity: item.quantity || 1 });
     }
-    notify();
+    persistAndNotify();
   },
 
   updateQty: (id, size, delta) => {
@@ -25,15 +38,15 @@ export const cartStore = {
         ? { ...i, quantity: Math.max(1, i.quantity + delta) }
         : i
     );
-    notify();
+    persistAndNotify();
   },
 
   removeItem: (id, size) => {
     cart = cart.filter(i => !(i.id === id && i.size === size));
-    notify();
+    persistAndNotify();
   },
 
-  clearCart: () => { cart = []; notify(); },
+  clearCart: () => { cart = []; persistAndNotify(); },
 
   subscribe: (fn) => {
     listeners.add(fn);

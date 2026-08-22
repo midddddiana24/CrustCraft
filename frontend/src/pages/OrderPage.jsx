@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import axios from 'axios';
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
 import L from 'leaflet';
+import API_BASE from '../config';
 
 // Fix Leaflet's default icon path issues
 delete L.Icon.Default.prototype._getIconUrl;
@@ -171,19 +172,15 @@ const OrderPage = () => {
   
   useEffect(() => {
     try {
-      console.log('📦 OrderPage: Initializing cart...');
       const fromStore = cartStore.getCart();
-      console.log('📦 OrderPage: Cart from store:', fromStore);
       if (fromStore && fromStore.length > 0) {
         setCartItems(fromStore);
       }
       const unsub = cartStore.subscribe((updated) => {
-        console.log('📦 OrderPage: Cart updated:', updated);
         setCartItems(updated);
       });
       return unsub;
     } catch (err) {
-      console.error('❌ OrderPage: Error initializing cart:', err);
       setComponentError('Failed to load cart: ' + err.message);
     }
   }, []);
@@ -239,7 +236,6 @@ const OrderPage = () => {
           }));
         }
       } catch (err) {
-        console.error('Auto geocoding failed:', err);
       }
     }, 1500);
 
@@ -317,7 +313,6 @@ const OrderPage = () => {
   const placeOrder = async () => {
     try {
       setLoading(true);
-      console.log('🔔 placeOrder: Starting...');
 
       // Validate cart
       if (!cartItems || cartItems.length === 0) {
@@ -325,8 +320,6 @@ const OrderPage = () => {
         setLoading(false);
         return;
       }
-
-      console.log('✅ placeOrder: Cart valid, items:', cartItems.length);
 
       // Validate customer details
       if (!customerDetails.name || !customerDetails.email || !customerDetails.phone) {
@@ -368,7 +361,7 @@ const OrderPage = () => {
       };
 
       // The database is authoritative. A failed API request must not create a browser-only order.
-      const response = await axios.post('http://localhost:5000/api/orders/create', newOrder, { timeout: 10000 });
+      const response = await axios.post(`${API_BASE}/api/orders/create`, newOrder, { timeout: 10000 });
       if (!response.data?.success) throw new Error(response.data?.message || 'Failed to save order');
 
       // Set placed order for success screen
@@ -378,7 +371,6 @@ const OrderPage = () => {
       cartStore.clearCart();
       setOrderPlaced(true);
       setShowConfetti(true);
-      console.log('🎉 placeOrder: Success! Order ID:', newOrder.orderId);
       
       setTimeout(() => setShowConfetti(false), 5000);
 
@@ -388,7 +380,6 @@ const OrderPage = () => {
       }, 5000);
 
     } catch (error) {
-      console.error('❌ placeOrder: FAILED:', error);
       setComponentError('Order failed: ' + error.message);
       alert('Failed to place order: ' + error.message);
       setLoading(false);

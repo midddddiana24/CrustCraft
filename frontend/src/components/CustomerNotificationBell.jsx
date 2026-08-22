@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, X, Send, Check, AlertCircle, Clock, MessageCircle, Trash2 } from 'lucide-react';
 import io from 'socket.io-client';
 import { useAuth } from '../context/AuthContext';
+import API_BASE from '../config';
 
 const CustomerNotificationBell = () => {
   const [notifications, setNotifications] = useState([]);
@@ -26,7 +27,7 @@ const CustomerNotificationBell = () => {
     }, 3000);
 
     try {
-      socketRef.current = io('http://localhost:5000', {
+      socketRef.current = io(API_BASE, {
         reconnection: true,
         reconnectionDelay: 1000,
         reconnectionDelayMax: 5000,
@@ -35,20 +36,17 @@ const CustomerNotificationBell = () => {
       });
 
       socketRef.current.on('connect', () => {
-        console.log('✅ Customer connected to notifications');
         clearTimeout(loadingTimeout);
         setLoadingNotifications(false);
       });
 
       socketRef.current.on('connect_error', (error) => {
-        console.log('❌ Socket connection error:', error);
         clearTimeout(loadingTimeout);
         setLoadingNotifications(false);
       });
 
       // Listen for admin responses
       socketRef.current.on('admin_response', (data) => {
-        console.log('💬 Admin response received:', data);
         // Find the notification and add the response
         setNotifications((prev) =>
           prev.map((n) =>
@@ -61,7 +59,6 @@ const CustomerNotificationBell = () => {
         setUnreadCount((prev) => prev + 1);
       });
     } catch (error) {
-      console.error('Socket initialization error:', error);
       clearTimeout(loadingTimeout);
       setLoadingNotifications(false);
     }
@@ -92,7 +89,6 @@ const CustomerNotificationBell = () => {
         localNotifications.some((notif, idx) => notif.id !== notifications[idx]?.id);
       
       if (hasChanges) {
-        console.log('🔔 Notifications updated from admin');
         setNotifications(localNotifications);
         const unread = localNotifications.filter((n) => !n.read).length;
         setUnreadCount(unread);
@@ -119,7 +115,7 @@ const CustomerNotificationBell = () => {
       const localNotifications = JSON.parse(localStorage.getItem(`notifications_${currentUser.email}`) || '[]');
       
       // Then fetch from backend API
-      const ordersResponse = await fetch(`http://localhost:5000/api/orders/email/${currentUser.email}`);
+      const ordersResponse = await fetch(`${API_BASE}/api/orders/email/${currentUser.email}`);
       const ordersData = await ordersResponse.json();
 
       let apiNotifications = [];
@@ -128,7 +124,7 @@ const CustomerNotificationBell = () => {
         for (const order of ordersData.data) {
           try {
             const notifResponse = await fetch(
-              `http://localhost:5000/api/notifications/${order.orderId}`
+              `${API_BASE}/api/notifications/${order.orderId}`
             );
             const notifData = await notifResponse.json();
 
@@ -136,7 +132,6 @@ const CustomerNotificationBell = () => {
               apiNotifications.push(...notifData.data);
             }
           } catch (err) {
-            console.warn('Error fetching notifications for order:', order.orderId);
           }
         }
       }
@@ -150,9 +145,7 @@ const CustomerNotificationBell = () => {
       setNotifications(mergedNotifications);
       const unread = mergedNotifications.filter((n) => !n.isRead && !n.read).length;
       setUnreadCount(unread);
-      console.log(`📊 Loaded ${mergedNotifications.length} notifications for customer`);
     } catch (err) {
-      console.error('Error fetching notifications:', err);
       // Fallback to localStorage only
       const localNotifications = JSON.parse(localStorage.getItem(`notifications_${currentUser.email}`) || '[]');
       setNotifications(localNotifications);
@@ -176,13 +169,12 @@ const CustomerNotificationBell = () => {
       
       // Also try backend if it exists
       await fetch(
-        `http://localhost:5000/api/notifications/${notificationId}/read`,
+        `${API_BASE}/api/notifications/${notificationId}/read`,
         { method: 'PATCH', headers: { 'Content-Type': 'application/json' } }
-      ).catch(err => console.warn('Backend mark as read failed:', err));
+      ).catch(() => {});
       
       setUnreadCount((prev) => Math.max(0, prev - 1));
     } catch (err) {
-      console.error('Error marking as read:', err);
     }
   };
 

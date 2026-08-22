@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send, AlertCircle, CheckCircle, Loader } from 'lucide-react';
+import API_BASE from '../config';
 
 const OrderNotificationModal = ({ isOpen, onClose, order, customerEmail }) => {
   const [message, setMessage] = useState('');
@@ -30,7 +31,7 @@ const OrderNotificationModal = ({ isOpen, onClose, order, customerEmail }) => {
     setError('');
 
     try {
-      const response = await fetch('http://localhost:5000/api/notifications/create', {
+      const response = await fetch(`${API_BASE}/api/notifications/create`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -60,7 +61,6 @@ const OrderNotificationModal = ({ isOpen, onClose, order, customerEmail }) => {
         setError(data.message || 'Failed to send notification');
       }
     } catch (err) {
-      console.error('Error sending notification:', err);
       setError('Failed to send notification. Please try again.');
     } finally {
       setLoading(false);
