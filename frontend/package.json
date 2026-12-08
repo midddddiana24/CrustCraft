@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "optimize:food": "node scripts/optimize-food.mjs",
+    "test:e2e": "npm run build && playwright test"
   },
   "dependencies": {
     "axios": "^1.13.5",
@@ -21,11 +23,13 @@
     "socket.io-client": "^4.8.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/react": "^18.2.43",
     "@types/react-dom": "^18.2.17",
     "@vitejs/plugin-react": "^4.2.1",
     "autoprefixer": "^10.4.16",
     "postcss": "^8.4.32",
+    "sharp": "^0.35.6",
     "tailwindcss": "^3.3.6",
     "vite": "^7.3.1"
   }

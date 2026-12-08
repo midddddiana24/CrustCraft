@@ -24,17 +24,17 @@ export default {
           500: '#F7931E',
         },
         dark: {
-          900: '#0A0A0A',
-          800: '#111111',
-          700: '#1A1A1A',
-          600: '#222222',
-          500: '#2A2A2A',
-          400: '#333333',
+          900: '#211B17',
+          800: '#29221D',
+          700: '#332B24',
+          600: '#3B3028',
+          500: '#44382F',
+          400: '#514338',
         }
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        display: ['Space Grotesk', 'sans-serif'],
+        sans: ['DM Sans', 'sans-serif'],
+        display: ['Bricolage Grotesque', 'sans-serif'],
       },
       animation: {
         'float': 'float 6s ease-in-out infinite',

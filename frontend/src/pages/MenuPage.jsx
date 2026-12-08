@@ -124,39 +124,8 @@ const MenuPage = () => {
   }, []);
 
   return (
-    <div style={{ background: '#0A0A0A', minHeight: '100vh' }}>
-      <section className="relative overflow-hidden py-24"
-        style={{ background: 'linear-gradient(135deg, #0A0A0A 0%, #1a0f0a 50%, #0A0A0A 100%)' }}>
-        <div className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage: `linear-gradient(rgba(255,107,53,0.4) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(255,107,53,0.4) 1px, transparent 1px)`,
-            backgroundSize: '60px 60px'
-          }}
-        />
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full blur-3xl opacity-20"
-            style={{ background: 'radial-gradient(circle, #FF6B35, transparent)' }} />
-          <div className="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full blur-3xl opacity-15"
-            style={{ background: 'radial-gradient(circle, #F7931E, transparent)' }} />
-        </div>
-        <div className="container mx-auto px-6 relative z-10 text-center">
-          <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-            className="text-7xl md:text-9xl font-black text-white mb-6 leading-none"
-            style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-            Our<span style={{
-              background: 'linear-gradient(135deg, #FF6B35 0%, #F7931E 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              display: 'block'
-            }}>Menu</span>
-        </motion.h1>
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}
-          className="text-xl max-w-2xl mx-auto mb-10" style={{ color: 'rgba(255,255,255,0.5)' }}>
-          Handcrafted pizzas & gourmet burgers made with premium ingredients. Every bite tells a story. 🍕🍔
-        </motion.p>
-      </div>
-    </section>
+    <div style={{ background: '#211B17', minHeight: '100vh' }}>
+      <section className="menu-page-heading"><div><p className="eyebrow">THE CRUSTCRAFT KITCHEN</p><h1>Follow your<br /><em>good taste.</em></h1><p>Find your slice. Build your burger. Make it a meal.</p></div><img src="/food/artisan-pizza.webp" alt="Golden artisan pepperoni pizza" width="1200" height="1200" /></section>
 
       <div className="container mx-auto px-6 py-12">
         <div className="relative mb-4">
@@ -251,6 +220,7 @@ const MenuPage = () => {
                     </motion.button>
                     <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
                       onClick={e => handleAddToCart(e, item)}
+                      aria-label={`Add ${item.name} to cart`}
                       className="w-12 h-12 rounded-xl font-bold transition-all flex items-center justify-center flex-shrink-0"
                       style={{ background: addedItems.includes(item.id) ? '#4CAF50' : 'linear-gradient(135deg, #FF6B35, #F7931E)', color: 'white' }}>
                       <AnimatePresence mode="wait">

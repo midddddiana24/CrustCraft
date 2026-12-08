@@ -69,6 +69,7 @@ const CustomerNotificationBell = () => {
         socketRef.current.off('connect');
         socketRef.current.off('admin_response');
         socketRef.current.off('connect_error');
+        socketRef.current.disconnect();
       }
     };
   }, [currentUser?.email]);
@@ -216,6 +217,8 @@ const CustomerNotificationBell = () => {
         whileHover={{ scale: 1.15, rotate: 10 }}
         whileTap={{ scale: 0.9 }}
         onClick={() => setShowPanel(!showPanel)}
+        aria-label={`Notifications, ${unreadCount} unread`}
+        aria-expanded={showPanel}
         className="relative p-2.5 rounded-full transition-all lg:p-3 group"
         style={{
           background: 'linear-gradient(135deg, rgba(255,107,53,0.2), rgba(247,147,30,0.1))',
@@ -265,7 +268,9 @@ const CustomerNotificationBell = () => {
               initial={{ opacity: 0, x: 400, y: -100 }}
               animate={{ opacity: 1, x: 0, y: 0 }}
               exit={{ opacity: 0, x: 400, y: -100 }}
-              className="fixed right-4 top-24 z-50 w-96 max-h-96 overflow-hidden flex flex-col rounded-3xl shadow-2xl md:right-6 sm:w-full sm:max-w-sm"
+              role="dialog"
+              aria-label="Your notifications"
+              className="notification-panel fixed right-4 top-24 z-50 w-96 max-h-96 overflow-hidden flex flex-col rounded-3xl shadow-2xl md:right-6 sm:w-full sm:max-w-sm"
               style={{
                 background: 'linear-gradient(135deg, #1A1A1A 0%, #0F0F0F 100%)',
                 border: '2px solid rgba(255,107,53,0.3)',
@@ -299,6 +304,7 @@ const CustomerNotificationBell = () => {
                     whileHover={{ scale: 1.2, rotate: 90 }}
                     whileTap={{ scale: 0.9 }}
                     onClick={() => setShowPanel(false)}
+                    aria-label="Close notifications"
                     className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
                     style={{ background: 'rgba(255,255,255,0.1)' }}>
                     <X size={20} style={{ color: 'rgba(255,255,255,0.7)' }} />

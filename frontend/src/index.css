@@ -1,37 +1,59 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap");
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --primary: #FF6B35;
-  --secondary: #F7931E;
-  --dark-900: #0A0A0A;
+  --cream: #f5ebdd;
+  --ink: #211b17;
+  --tomato: #b93624;
+  --basil: #405139;
+  --gold: #e7ae45;
+  --muted: #6b6156;
+  --line: #211b1726;
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+  --primary: #ff6b35;
+  --secondary: #f7931e;
+  --dark-900: #0a0a0a;
   --dark-800: #111111;
-  --dark-700: #1A1A1A;
+  --dark-700: #1a1a1a;
   --dark-600: #222222;
 }
 
 @layer base {
-  * { @apply scroll-smooth box-border; }
-  
-  html, body, #root {
+  * {
+    @apply box-border;
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 110px;
+  }
+
+  html,
+  body,
+  #root {
     width: 100%;
     height: 100%;
     margin: 0;
     padding: 0;
   }
-  
+
   body {
-    background-color: #0A0A0A;
+    background-color: #0a0a0a;
     color: #ffffff;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     @apply antialiased;
   }
-  
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Space Grotesk', sans-serif;
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
     @apply font-bold;
   }
 }
@@ -39,11 +61,11 @@
 @layer components {
   .btn {
     @apply px-8 py-4 rounded-2xl font-bold transition-all duration-300 relative overflow-hidden;
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: var(--font-display);
   }
 
   .btn-primary {
-    background: linear-gradient(135deg, #FF6B35, #F7931E);
+    background: linear-gradient(135deg, #ff6b35, #f7931e);
     @apply text-white;
     box-shadow: 0 8px 32px rgba(255, 107, 53, 0.35);
   }
@@ -54,13 +76,13 @@
   }
 
   .btn-outline {
-  @apply border-2 border-white/20 text-white transition-all duration-300 rounded-2xl px-8 py-4 font-bold;
-}
+    @apply border-2 border-white/20 text-white transition-all duration-300 rounded-2xl px-8 py-4 font-bold;
+  }
 
-.btn-outline:hover {
-  border-color: #FF6B35;
-  color: #FF6B35;
-}
+  .btn-outline:hover {
+    border-color: #ff6b35;
+    color: #ff6b35;
+  }
 
   .card {
     background: #111111;
@@ -71,17 +93,19 @@
   .card:hover {
     border-color: rgba(255, 107, 53, 0.3);
     transform: translateY(-8px);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 107, 53, 0.1);
+    box-shadow:
+      0 24px 64px rgba(0, 0, 0, 0.4),
+      0 0 0 1px rgba(255, 107, 53, 0.1);
   }
 
   .card-dark {
-    background: #1A1A1A;
+    background: #1a1a1a;
     border: 1px solid rgba(255, 255, 255, 0.04);
     @apply rounded-3xl;
   }
 
   .gradient-text {
-    background: linear-gradient(135deg, #FF6B35 0%, #F7931E 50%, #FF6B35 100%);
+    background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ff6b35 100%);
     background-size: 200% auto;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -90,7 +114,7 @@
   }
 
   .section-dark {
-    background-color: #0A0A0A;
+    background-color: #0a0a0a;
   }
 
   .section-darker {
@@ -99,12 +123,12 @@
 
   .input-dark {
     @apply w-full px-6 py-4 rounded-2xl border-2 focus:outline-none transition-all duration-300 text-white font-medium;
-    background: #1A1A1A;
+    background: #1a1a1a;
     border-color: rgba(255, 255, 255, 0.08);
   }
 
   .input-dark:focus {
-    border-color: #FF6B35;
+    border-color: #ff6b35;
     box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.1);
   }
 
@@ -114,52 +138,86 @@
 
   .tag-primary {
     background: rgba(255, 107, 53, 0.15);
-    color: #FF6B35;
+    color: #ff6b35;
     border: 1px solid rgba(255, 107, 53, 0.3);
   }
 
   .divider {
     @apply w-full h-px;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.08),
+      transparent
+    );
   }
 
   .glow-dot {
-  @apply w-2 h-2 rounded-full animate-pulse-glow;
-  background-color: #FF6B35;
-}
+    @apply w-2 h-2 rounded-full animate-pulse-glow;
+    background-color: #ff6b35;
+  }
 }
 
 @layer utilities {
-  .text-muted { color: rgba(255, 255, 255, 0.5); }
-  .text-subtle { color: rgba(255, 255, 255, 0.3); }
-  .bg-glass { background: rgba(255, 255, 255, 0.03); }
-  .border-subtle { border-color: rgba(255, 255, 255, 0.06); }
-  .border-primary-glow { border-color: rgba(255, 107, 53, 0.3); }
+  .text-muted {
+    color: rgba(255, 255, 255, 0.5);
+  }
+  .text-subtle {
+    color: rgba(255, 255, 255, 0.3);
+  }
+  .bg-glass {
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .border-subtle {
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+  .border-primary-glow {
+    border-color: rgba(255, 107, 53, 0.3);
+  }
 }
 
 @keyframes gradientShift {
-  0%, 100% { background-position: 0% center; }
-  50% { background-position: 100% center; }
+  0%,
+  100% {
+    background-position: 0% center;
+  }
+  50% {
+    background-position: 100% center;
+  }
 }
 
 @keyframes float {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-25px) rotate(-3deg); }
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-25px) rotate(-3deg);
+  }
 }
 
 @keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 20px rgba(255, 107, 53, 0.4); }
-  50% { box-shadow: 0 0 50px rgba(255, 107, 53, 0.7); }
+  0%,
+  100% {
+    box-shadow: 0 0 20px rgba(255, 107, 53, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 50px rgba(255, 107, 53, 0.7);
+  }
 }
 
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #111111; }
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #111111;
+}
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #FF6B35, #F7931E);
+  background: linear-gradient(180deg, #ff6b35, #f7931e);
   border-radius: 10px;
 }
 
 ::selection {
   background: rgba(255, 107, 53, 0.3);
-  color: #FF6B35;
+  color: #ff6b35;
 }
